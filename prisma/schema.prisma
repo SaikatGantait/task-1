@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  name      String
+  createdAt DateTime   @default(now())
+  launches  Launch[]
+  purchases Purchase[]
+}
+
+model Launch {
+  id            String           @id @default(uuid())
+  name          String
+  symbol        String
+  totalSupply   Float
+  pricePerToken Float
+  startsAt      DateTime
+  endsAt        DateTime
+  maxPerWallet  Float
+  description   String?
+  creatorId     String
+  creator       User             @relation(fields: [creatorId], references: [id])
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  tiers         Tier[]
+  vesting       Vesting?
+  whitelist     WhitelistEntry[]
+  referrals     Referral[]
+  purchases     Purchase[]
+}
+
+model Tier {
+  id            String @id @default(uuid())
+  launchId      String
+  launch        Launch @relation(fields: [launchId], references: [id])
+  minAmount     Float
+  maxAmount     Float
+  pricePerToken Float
+  orderIndex    Int    @default(0)
+}
+
+model Vesting {
+  id          String @id @default(uuid())
+  launchId    String @unique
+  launch      Launch @relation(fields: [launchId], references: [id])
+  cliffDays   Int
+  vestingDays Int
+  tgePercent  Float
+}
+
+model WhitelistEntry {
+  id       String @id @default(uuid())
+  launchId String
+  launch   Launch @relation(fields: [launchId], references: [id])
+  address  String
+
+  @@unique([launchId, address])
+}
+
+model Referral {
+  id              String @id @default(uuid())
+  launchId        String
+  launch          Launch @relation(fields: [launchId], references: [id])
+  code            String
+  discountPercent Float
+  maxUses         Int
+  usedCount       Int    @default(0)
+
+  @@unique([launchId, code])
+}
+
+model Purchase {
+  id            String   @id @default(uuid())
+  launchId      String
+  launch        Launch   @relation(fields: [launchId], references: [id])
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  walletAddress String
+  amount        Float
+  totalCost     Float
+  txSignature   String   @unique
+  referralCode  String?
+  createdAt     DateTime @default(now())
+}
