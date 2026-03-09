@@ -26,11 +26,10 @@ model Launch {
   startsAt      DateTime
   endsAt        DateTime
   maxPerWallet  Float
-  description   String?
+  description   String           @default("")
   creatorId     String
   creator       User             @relation(fields: [creatorId], references: [id])
   createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
   tiers         Tier[]
   vesting       Vesting?
   whitelist     WhitelistEntry[]
@@ -45,7 +44,7 @@ model Tier {
   minAmount     Float
   maxAmount     Float
   pricePerToken Float
-  orderIndex    Int    @default(0)
+  orderIndex    Int
 }
 
 model Vesting {
@@ -58,10 +57,11 @@ model Vesting {
 }
 
 model WhitelistEntry {
-  id       String @id @default(uuid())
-  launchId String
-  launch   Launch @relation(fields: [launchId], references: [id])
-  address  String
+  id        String @id @default(uuid())
+  launchId  String
+  launch    Launch @relation(fields: [launchId], references: [id])
+  address   String
+  createdAt DateTime @default(now())
 
   @@unique([launchId, address])
 }
@@ -74,6 +74,7 @@ model Referral {
   discountPercent Float
   maxUses         Int
   usedCount       Int    @default(0)
+  createdAt       DateTime @default(now())
 
   @@unique([launchId, code])
 }
